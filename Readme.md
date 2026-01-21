@@ -1,11 +1,12 @@
-Natural Language Shell (NL-Shell)
+# Natural Language Shell (NL-Shell)
 
 This utility intercepts commands that Bash doesn't recognize (like English sentences) and routes them to Gemini to convert them into functional Bash commands or pipes.
 
-1. The Script
+## 1. The Script
 
-Copy the code below into a file named ~/.nl-shell.sh.
+Copy the code below into a file named `~/.nl-shell.sh`.
 
+```bash
 #!/bin/bash
 
 # --- Configuration ---
@@ -45,7 +46,7 @@ EOF
 )
 
     while [ $retry_count -lt $max_retries ]; do
-        response=$(curl -s -X POST "[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$){api_key}" \
+        response=$(curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${api_key}" \
             -H "Content-Type: application/json" \
             -d "$payload")
 
@@ -80,40 +81,44 @@ EOF
         echo "Aborted."
     fi
 }
+```
 
+## 2. Installation
 
-2. Installation
+### Install jq
 
-Install jq: This script uses jq to parse the JSON from the API.
+This script uses `jq` to parse the JSON from the API.
 
-Ubuntu/Debian: sudo apt install jq
+- **Ubuntu/Debian**: `sudo apt install jq`
+- **macOS**: `brew install jq`
 
-macOS: brew install jq
+### Add to Bashrc
 
-Add to Bashrc:
-Append the following to your ~/.bashrc file:
+Append the following to your `~/.bashrc` file:
 
+```bash
 source ~/.nl-shell.sh
 export GEMINI_API_KEY="YOUR_ACTUAL_API_KEY"
+```
 
+### Reload
 
-Reload:
-
+```bash
 source ~/.bashrc
+```
 
-
-3. How to use it
+## 3. How to Use It
 
 Just type what you want to do directly into your terminal as if it were a command:
 
+```bash
 $ list all files larger than 100mb sorted by size
 Converting to Bash...
 ▶ Suggested Command: find . -type f -size +100M -exec ls -lh {} + | sort -rh -k5
 Execute this command? [y/N]: y
+```
 
+## Security Notes
 
-Security Notes
-
-The Guardrail: The script will always ask for your confirmation (y/n) before executing. This is vital because LLMs can occasionally suggest destructive commands.
-
-History: If you accept a command, it is added to your bash history (history -s), allowing you to use the Up-Arrow to see the actual syntax for next time.
+- **The Guardrail**: The script will always ask for your confirmation (y/n) before executing. This is vital because LLMs can occasionally suggest destructive commands.
+- **History**: If you accept a command, it is added to your bash history (`history -s`), allowing you to use the Up-Arrow to see the actual syntax for next time.
